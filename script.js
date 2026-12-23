@@ -1,7 +1,7 @@
 /* ---------- Auto-update: reload if a newer version is published ----------
    When publishing changes, bump SITE_VERSION here, "version" in version.json,
    and the ?v= numbers on styles.css / script.js in index.html. */
-const SITE_VERSION = 4;
+const SITE_VERSION = 5;
 (async () => {
   try {
     const res = await fetch("version.json", { cache: "no-store" });
