@@ -8,7 +8,7 @@
   <meta name="description" content="Order pani puri, sev puri, bhel puri and nacho chaat online from MBA Chaat. Fresh, hygienic and made to order." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
@@ -38,7 +38,7 @@
       <div class="hero-content">
         <p class="tag">&#127798;&#65039; Fresh &bull; Hygienic &bull; Made to Order</p>
         <h1>Chaat Cravings?<br /><span>Order in One Click.</span></h1>
-        <p class="hero-text">Choose your chaat, pick a quantity and spice level, add any special requests, and place your order in seconds. Pay on delivery with cash or UPI.</p>
+        <p class="hero-text">Choose your chaat, pick a quantity and spice level, add any special requests, and place your order in seconds. Delivery for just &#8377;5. Pay on delivery with cash or UPI.</p>
         <div class="hero-buttons">
           <a href="#menu" class="btn btn-big">Order Now &rarr;</a>
         </div>
@@ -47,12 +47,13 @@
           <span>Sev Puri <b>&#8377;50</b></span>
           <span>Bhel Puri <b>&#8377;50</b></span>
           <span>Nacho Chaat <b>&#8377;100</b></span>
+          <span>Drinks <b>&#8377;30</b></span>
         </div>
       </div>
       <div class="hero-visual">
         <img src="images/sev-puri.jpg" alt="Sev puri topped with sev and coriander" class="hero-img" />
         <div class="bubble b1">&#11088; Bestseller: Sev Puri</div>
-        <div class="bubble b2">From &#8377;40</div>
+        <div class="bubble b2">Sev Puri &middot; &#8377;50</div>
       </div>
     </div>
   </section>
@@ -64,7 +65,11 @@
       <h2 class="section-title">Pick Your Chaat</h2>
       <p class="section-sub">Set the quantity and spice level, then tap <b>Order Now</b> to check out straight away, or <b>Add to Cart</b> to keep shopping.</p>
       <div class="menu-grid" id="menuGrid"><!-- dishes are rendered by script.js --></div>
-      <p class="menu-note">All items are 100% vegetarian. Jain preparation available on request; just add it in your special requests.</p>
+
+      <h3 class="sub-title" id="drinks">&#129380; Cool Drinks</h3>
+      <div class="menu-grid drinks-grid" id="drinksGrid"><!-- drinks are rendered by script.js --></div>
+
+      <p class="menu-note">All items are 100% vegetarian. Jain preparation available on request; just add it in your special requests. Delivery charge: only &#8377;5 per order.</p>
     </div>
   </section>
 
@@ -76,7 +81,7 @@
       <div class="steps">
         <div class="step"><span class="step-num">1</span><h3>Pick your chaat</h3><p>Choose a dish, set the quantity and spice level.</p></div>
         <div class="step"><span class="step-num">2</span><h3>Add your requests</h3><p>Less spicy, extra sev, no onion? Just tell us.</p></div>
-        <div class="step"><span class="step-num">3</span><h3>Place your order</h3><p>Enter your details and send. Pay on delivery by cash or UPI.</p></div>
+        <div class="step"><span class="step-num">3</span><h3>Place your order</h3><p>Enter your details and send. Delivery is just &#8377;5. Pay by cash or UPI.</p></div>
       </div>
     </div>
   </section>
@@ -84,16 +89,31 @@
   <!-- About -->
   <section class="section" id="about">
     <div class="container about">
-      <img src="images/nacho-chaat.svg" alt="Nacho chaat" class="about-img" />
+      <div class="about-media">
+        <!-- Animated slideshow (shown until a video is added) -->
+        <div class="slideshow" id="aboutSlides" aria-hidden="true">
+          <img src="images/sev-puri.jpg" alt="" class="slide" />
+          <img src="images/pani-puri.jpg" alt="" class="slide" />
+          <img src="images/bhel-puri.jpg" alt="" class="slide" />
+          <img src="images/nacho-chaat.jpg" alt="" class="slide" />
+        </div>
+        <!-- Drop a video at videos/chaat-making.mp4 and it plays here automatically -->
+        <video class="about-video" id="aboutVideo" autoplay muted loop playsinline preload="auto" aria-label="Chaat being made with fresh chutneys and sev">
+          <source src="videos/chaat-making.mp4" type="video/mp4" />
+        </video>
+        <span class="media-badge">&#127807; Made fresh at home</span>
+      </div>
       <div class="about-text">
         <p class="eyebrow left">About Us</p>
-        <h2>Street-Style Chaat, Delivered Fresh</h2>
-        <p>MBA Chaat brings you the bold, tangy flavours of India's favourite street food, made fresh to order in a clean kitchen. From classic pani puri to our crowd-favourite nacho chaat, every plate is packed with flavour.</p>
+        <h2>Homemade Chaat, Made with Care</h2>
+        <p>Every MBA Chaat order is prepared fresh in our clean home kitchen, the way chaat is made for family. We grind our green chutney every day from freshly picked coriander, mint, green chillies, ginger and a squeeze of lemon. Our sweet tamarind and date chutney is slow-cooked in small batches, and our masalas are roasted and ground at home.</p>
+        <p>Vegetables are washed in filtered water and chopped just before your order. Puris and sev are fried in fresh oil, and the pani for pani puri is made with RO-purified water. Every plate is assembled only after you order and packed in clean, food-grade containers, so it reaches you fresh, crunchy and safe.</p>
         <ul class="features">
-          <li><span>&#10003;</span> Chutneys and masalas made in-house daily</li>
-          <li><span>&#10003;</span> Filtered RO water for pani puri</li>
-          <li><span>&#10003;</span> Hygienically prepared and packed</li>
-          <li><span>&#10003;</span> Pure vegetarian</li>
+          <li><span>&#10003;</span> Fresh coriander-mint chutney ground daily</li>
+          <li><span>&#10003;</span> Home-roasted masalas, no artificial colours</li>
+          <li><span>&#10003;</span> RO-purified water and fresh oil every day</li>
+          <li><span>&#10003;</span> Gloves, hairnets and a spotless home kitchen</li>
+          <li><span>&#10003;</span> 100% vegetarian, made to order</li>
         </ul>
       </div>
     </div>
@@ -127,6 +147,14 @@
     <div class="container">
       <a href="#home" class="logo">MBA <span>Chaat</span></a>
       <p>&copy; <span id="year"></span> MBA Chaat. All rights reserved.</p>
+      <p class="credits">Food photos via Wikimedia Commons (cropped):
+        Sev Puri by <a href="https://commons.wikimedia.org/wiki/File:Sev_puri_with_sweet_curd.JPG" target="_blank" rel="noopener">Dheerajk88</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>);
+        Pani Puri by <a href="https://commons.wikimedia.org/wiki/File:Golgappa_Pani_Puri_India.jpg" target="_blank" rel="noopener">Yusuke Kawasaki</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>);
+        Bhel Puri by <a href="https://commons.wikimedia.org/wiki/File:IndianFood_Bhelpuri.jpg" target="_blank" rel="noopener">Rashmeet Kaur</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>);
+        Nacho Chaat by <a href="https://commons.wikimedia.org/wiki/File:Nachos_(6695616337).jpg" target="_blank" rel="noopener">Luca Nebuloni</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>);
+        Kokam Sharbat by <a href="https://commons.wikimedia.org/wiki/File:Garcinia_indica_red_drink_prepared_from_dried_rinds.jpg" target="_blank" rel="noopener">Subray Hegde</a> (<a href="https://creativecommons.org/licenses/by/1.0/" target="_blank" rel="noopener">CC BY 1.0</a>);
+        Lemonade by <a href="https://commons.wikimedia.org/wiki/File:Summer_Silk.jpg" target="_blank" rel="noopener">Gaurisharma123</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).
+      </p>
 
     </div>
   </footer>
@@ -157,7 +185,8 @@
         <button class="btn" data-close>Browse the menu</button>
       </div>
       <div class="drawer-foot" id="cartFoot">
-        <div class="total-row"><span>Total</span><strong id="cartTotal">&#8377;0</strong></div>
+        <div class="total-row"><span>Items total</span><strong id="cartTotal">&#8377;0</strong></div>
+        <p class="fee-note">+ &#8377;5 delivery charge for delivery orders (free for pickup)</p>
         <button class="btn btn-block btn-big" id="toCheckout">Checkout &rarr;</button>
       </div>
     </div>
@@ -205,6 +234,8 @@
         </div>
       </div>
       <div class="drawer-foot">
+        <div class="bill-row"><span>Items</span><span id="subTotal">&#8377;0</span></div>
+        <div class="bill-row" id="deliveryRow"><span>Delivery charge</span><span id="deliveryFee">&#8377;5</span></div>
         <div class="total-row"><span>To pay</span><strong id="checkoutTotal">&#8377;0</strong></div>
         <button type="submit" class="btn btn-block btn-big btn-whatsapp">Place Order on WhatsApp</button>
         <button type="button" class="link-btn" id="backToCart">&larr; Back to cart</button>
@@ -221,6 +252,6 @@
     </div>
   </aside>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
