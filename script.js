@@ -1,0 +1,316 @@
+/* ---------- Auto-update: reload if a newer version is published ----------
+   When publishing changes, bump SITE_VERSION here, "version" in version.json,
+   and the ?v= numbers on styles.css / script.js in index.html. */
+const SITE_VERSION = 1;
+(async () => {
+  try {
+    const res = await fetch("version.json", { cache: "no-store" });
+    const { version } = await res.json();
+    const key = "mbachaat-refreshed-to";
+    if (version !== SITE_VERSION && sessionStorage.getItem(key) !== String(version)) {
+      sessionStorage.setItem(key, String(version));
+      await fetch(location.href, { cache: "reload" });
+      location.reload();
+    }
+  } catch (err) { /* offline or local file - ignore */ }
+})();
+/* ================= Settings - edit these ================= */
+// WhatsApp number that receives orders: country code + number, digits only.
+const WHATSAPP_NUMBER = "919876543210";
+
+// Menu: prices are in Indian rupees.
+const MENU = [
+  { id: "pani-puri", name: "Pani Puri", price: 40, serving: "6 puris", tag: "Bestseller", img: "images/pani-puri.svg",
+    desc: "Crispy puris filled with spiced potato and chickpeas, served with tangy pudina pani and sweet chutney." },
+  { id: "sev-puri", name: "Sev Puri", price: 50, serving: "6 puris", tag: "", img: "images/sev-puri.svg",
+    desc: "Flat crispy puris topped with potato, onion, green and tamarind chutneys and a heap of fine sev." },
+  { id: "bhel-puri", name: "Bhel Puri", price: 50, serving: "6 puris", tag: "", img: "images/bhel-puri.svg",
+    desc: "Puffed rice tossed with onion, tomato, peanuts, sev and chutneys, served with crispy puris." },
+  { id: "nacho-chaat", name: "Nacho Chaat", price: 100, serving: "1 plate", tag: "Must Try", img: "images/nacho-chaat.svg",
+    desc: "Crunchy nachos loaded with chole, curd, chutneys, onion, sev and pomegranate. Desi meets Mexican!" },
+];
+const SPICE_LEVELS = ["Mild", "Medium", "Teekha"];
+const MAX_QTY = 20;
+/* ========================================================= */
+
+const rupees = (n) => "\u20B9" + n.toLocaleString("en-IN");
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- Cart state (saved in the browser) ---------- */
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem("mbaCart")) || []; } catch (e) { cart = []; }
+cart = cart.filter((l) => MENU.some((m) => m.id === l.id)); // drop items no longer on the menu
+const saveCart = () => localStorage.setItem("mbaCart", JSON.stringify(cart));
+const dishOf = (id) => MENU.find((m) => m.id === id);
+const cartCount = () => cart.reduce((n, l) => n + l.qty, 0);
+const cartTotal = () => cart.reduce((n, l) => n + l.qty * dishOf(l.id).price, 0);
+
+function addToCart(id, qty, spice) {
+  const existing = cart.find((l) => l.id === id && l.spice === spice);
+  if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + qty);
+  else cart.push({ id, qty, spice, note: "" });
+  saveCart();
+  renderCart();
+}
+
+/* ---------- Menu cards ---------- */
+function renderMenu() {
+  $("menuGrid").innerHTML = MENU.map((d) => `
+    <article class="dish" data-id="${d.id}">
+      <div class="dish-img">
+        <img src="${d.img}" alt="${d.name}" loading="lazy" />
+        ${d.tag ? `<span class="dish-tag">${d.tag}</span>` : ""}
+      </div>
+      <div class="dish-body">
+        <div class="dish-head"><h3>${d.name}</h3><span class="price">${rupees(d.price)}</span></div>
+        <p class="serving">${d.serving}</p>
+        <p class="desc">${d.desc}</p>
+        <div class="spice" role="radiogroup" aria-label="Spice level">
+          <span>Spice:</span>
+          ${SPICE_LEVELS.map((s) => `<button type="button" class="chip${s === "Medium" ? " active" : ""}" data-spice="${s}" aria-pressed="${s === "Medium"}">${s === "Teekha" ? "Teekha &#127798;&#65039;" : s}</button>`).join("")}
+        </div>
+        <div class="dish-actions">
+          <div class="qty" aria-label="Quantity">
+            <button type="button" data-step="-1" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">1</span>
+            <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn btn-outline add-btn">Add to Cart</button>
+        </div>
+        <button type="button" class="btn btn-block buy-btn">&#9889; Order Now &middot; <span class="buy-total">${rupees(d.price)}</span></button>
+      </div>
+    </article>`).join("");
+
+  document.querySelectorAll(".dish").forEach((card) => {
+    const dish = dishOf(card.dataset.id);
+    const qtyEl = card.querySelector(".qty-val");
+    const buyTotal = card.querySelector(".buy-total");
+    const getQty = () => parseInt(qtyEl.textContent, 10);
+    const getSpice = () => card.querySelector(".chip.active").dataset.spice;
+
+    card.querySelectorAll(".qty button").forEach((b) =>
+      b.addEventListener("click", () => {
+        const q = Math.min(MAX_QTY, Math.max(1, getQty() + Number(b.dataset.step)));
+        qtyEl.textContent = q;
+        buyTotal.textContent = rupees(q * dish.price);
+      })
+    );
+    card.querySelectorAll(".chip").forEach((chip) =>
+      chip.addEventListener("click", () => {
+        card.querySelectorAll(".chip").forEach((c) => { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
+        chip.classList.add("active");
+        chip.setAttribute("aria-pressed", "true");
+      })
+    );
+    const resetCard = () => { qtyEl.textContent = 1; buyTotal.textContent = rupees(dish.price); };
+
+    card.querySelector(".add-btn").addEventListener("click", () => {
+      addToCart(dish.id, getQty(), getSpice());
+      showToast(`Added ${getQty()} \u00D7 ${dish.name} to cart`);
+      bumpCart();
+      resetCard();
+    });
+    // One-click purchase: add and jump straight to checkout
+    card.querySelector(".buy-btn").addEventListener("click", () => {
+      addToCart(dish.id, getQty(), getSpice());
+      resetCard();
+      openDrawer("checkout");
+    });
+  });
+}
+
+/* ---------- Cart drawer ---------- */
+function renderCart() {
+  const count = cartCount();
+  const total = cartTotal();
+  $("cartCount").textContent = count;
+  $("cartTotal").textContent = rupees(total);
+  $("checkoutTotal").textContent = rupees(total);
+  $("cartBar").hidden = count === 0 || drawer.classList.contains("open");
+  $("cartBarText").textContent = `${count} item${count === 1 ? "" : "s"} \u00B7 ${rupees(total)}`;
+  $("cartEmpty").hidden = count > 0;
+  $("cartFoot").hidden = count === 0;
+
+  $("cartItems").innerHTML = cart.map((l, i) => {
+    const d = dishOf(l.id);
+    return `
+      <div class="cart-line" data-index="${i}">
+        <img src="${d.img}" alt="" />
+        <div>
+          <h4>${d.name}</h4>
+          <p class="meta">${d.serving} &middot; ${l.spice} spice &middot; ${rupees(d.price)} each</p>
+          <div class="line-controls">
+            <div class="qty small">
+              <button type="button" data-step="-1" aria-label="Decrease">&minus;</button>
+              <span>${l.qty}</span>
+              <button type="button" data-step="1" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="line-right">
+          <span class="line-total">${rupees(l.qty * d.price)}</span>
+          <button type="button" class="remove">Remove</button>
+        </div>
+        <input class="note" type="text" maxlength="120" placeholder="Extra requirements for this item (optional)" value="${escapeHtml(l.note || "")}" />
+      </div>`;
+  }).join("");
+
+  $("cartItems").querySelectorAll(".cart-line").forEach((row) => {
+    const line = cart[Number(row.dataset.index)];
+    row.querySelectorAll(".qty button").forEach((b) =>
+      b.addEventListener("click", () => {
+        line.qty += Number(b.dataset.step);
+        if (line.qty < 1) cart.splice(cart.indexOf(line), 1);
+        else line.qty = Math.min(MAX_QTY, line.qty);
+        saveCart(); renderCart();
+      })
+    );
+    row.querySelector(".remove").addEventListener("click", () => { cart.splice(cart.indexOf(line), 1); saveCart(); renderCart(); });
+    row.querySelector(".note").addEventListener("input", (e) => { line.note = e.target.value; saveCart(); });
+  });
+
+  renderSummary();
+}
+
+function renderSummary() {
+  $("summary").innerHTML = cart.map((l) => {
+    const d = dishOf(l.id);
+    return `<div><span>${l.qty} \u00D7 ${d.name} <small>(${l.spice})</small></span><b>${rupees(l.qty * d.price)}</b></div>` +
+      (l.note ? `<div class="sum-note">&ldquo;${escapeHtml(l.note)}&rdquo;</div>` : "");
+  }).join("");
+}
+
+const drawer = $("drawer");
+const overlay = $("overlay");
+const views = { cart: $("cartView"), checkout: $("checkoutView"), done: $("doneView") };
+const titles = { cart: "Your Cart", checkout: "Checkout", done: "Thank You!" };
+
+function showView(name) {
+  Object.entries(views).forEach(([k, el]) => (el.hidden = k !== name));
+  $("drawerTitle").textContent = titles[name];
+}
+function openDrawer(view = "cart") {
+  if (view === "checkout" && cart.length === 0) view = "cart";
+  renderCart();
+  showView(view);
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden", "false");
+  overlay.hidden = false;
+  document.body.classList.add("no-scroll");
+  $("cartBar").hidden = true;
+  if (view === "checkout") setTimeout(() => $("custName").focus(), 300);
+}
+function closeDrawer() {
+  drawer.classList.remove("open");
+  drawer.setAttribute("aria-hidden", "true");
+  overlay.hidden = true;
+  document.body.classList.remove("no-scroll");
+  renderCart();
+}
+
+$("cartBtn").addEventListener("click", () => openDrawer("cart"));
+$("cartBar").addEventListener("click", () => openDrawer("cart"));
+$("closeDrawer").addEventListener("click", closeDrawer);
+overlay.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer.classList.contains("open")) closeDrawer(); });
+document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => {
+  closeDrawer();
+  document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+}));
+$("toCheckout").addEventListener("click", () => { renderSummary(); showView("checkout"); });
+$("backToCart").addEventListener("click", () => showView("cart"));
+
+/* ---------- Checkout ---------- */
+const form = $("checkoutView");
+const addressField = $("addressField");
+form.querySelectorAll('input[name="orderType"]').forEach((r) =>
+  r.addEventListener("change", () => { addressField.hidden = r.value === "Pickup" && r.checked; })
+);
+
+function setInvalid(id, bad) { $(id).closest(".field").classList.toggle("invalid", bad); return bad; }
+const cleanPhone = (v) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (cart.length === 0) { showView("cart"); return; }
+  const name = $("custName").value.trim();
+  const phone = cleanPhone($("custPhone").value);
+  const orderType = form.querySelector('input[name="orderType"]:checked').value;
+  const address = $("custAddress").value.trim();
+  const payment = form.querySelector('input[name="payment"]:checked').value;
+  const notes = $("orderNotes").value.trim();
+
+  const errors = [
+    setInvalid("custName", !name),
+    setInvalid("custPhone", !/^[6-9]\d{9}$/.test(phone)),
+    setInvalid("custAddress", orderType === "Delivery" && !address),
+  ];
+  if (errors.some(Boolean)) { form.querySelector(".field.invalid input, .field.invalid textarea").focus(); return; }
+
+  const orderId = "MBA-" + Date.now().toString().slice(-6);
+  const lines = cart.map((l, i) => {
+    const d = dishOf(l.id);
+    return `${i + 1}. ${d.name} (${d.serving}) x ${l.qty} = ${rupees(l.qty * d.price)}\n   Spice: ${l.spice}${l.note ? `\n   Note: ${l.note}` : ""}`;
+  });
+  const message = [
+    `*New Order - MBA Chaat*`,
+    `Order ID: ${orderId}`,
+    ``,
+    ...lines,
+    ``,
+    `*Total: ${rupees(cartTotal())}*`,
+    notes ? `Extra requirements: ${notes}` : null,
+    ``,
+    `Name: ${name}`,
+    `Phone: ${phone}`,
+    `Order type: ${orderType}`,
+    orderType === "Delivery" ? `Address: ${address}` : null,
+    `Payment: ${payment}`,
+  ].filter((x) => x !== null).join("\n");
+
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank", "noopener");
+
+  $("orderId").textContent = orderId;
+  $("resendLink").href = url;
+  cart = [];
+  saveCart();
+  form.reset();
+  addressField.hidden = false;
+  renderCart();
+  showView("done");
+});
+["custName", "custPhone", "custAddress"].forEach((id) => $(id).addEventListener("input", () => setInvalid(id, false)));
+
+/* ---------- Little extras ---------- */
+let toastTimer;
+function showToast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+function bumpCart() {
+  const b = $("cartBtn");
+  b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+}
+
+// Header shadow + mobile nav
+window.addEventListener("scroll", () => $("header").classList.toggle("scrolled", window.scrollY > 40));
+$("navToggle").addEventListener("click", () => $("navLinks").classList.toggle("open"));
+$("navLinks").querySelectorAll("a").forEach((a) => a.addEventListener("click", () => $("navLinks").classList.remove("open")));
+
+// Open / closed indicator (24h clock; 0 = Sunday)
+const HOURS = { 0: [12, 23.5], 6: [12, 23.5], 1: [16, 23], 2: [16, 23], 3: [16, 23], 4: [16, 23], 5: [16, 23] };
+const now = new Date();
+const [openH, closeH] = HOURS[now.getDay()];
+const hr = now.getHours() + now.getMinutes() / 60;
+const isOpen = hr >= openH && hr < closeH;
+$("openStatus").textContent = isOpen ? "\u25CF Taking orders now" : "\u25CF Closed now - you can still place an order for later";
+$("openStatus").classList.add(isOpen ? "open" : "closed");
+$("year").textContent = now.getFullYear();
+
+renderMenu();
+renderCart();
