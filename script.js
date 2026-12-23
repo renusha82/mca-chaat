@@ -1,7 +1,7 @@
 /* ---------- Auto-update: reload if a newer version is published ----------
    When publishing changes, bump SITE_VERSION here, "version" in version.json,
    and the ?v= numbers on styles.css / script.js in index.html. */
-const SITE_VERSION = 2;
+const SITE_VERSION = 3;
 (async () => {
   try {
     const res = await fetch("version.json", { cache: "no-store" });
@@ -26,9 +26,15 @@ const MENU = [
     desc: "Flat crispy puris topped with potato, onion, green and tamarind chutneys and a heap of fine sev." },
   { id: "bhel-puri", name: "Bhel Puri", price: 50, serving: "6 puris", tag: "", img: "images/bhel-puri.jpg",
     desc: "Puffed rice tossed with onion, tomato, peanuts, sev and chutneys, served with crispy puris." },
-  { id: "nacho-chaat", name: "Nacho Chaat", price: 100, serving: "1 plate", tag: "Must Try", img: "images/nacho-chaat.svg",
+  { id: "nacho-chaat", name: "Nacho Chaat", price: 100, serving: "1 plate", tag: "Must Try", img: "images/nacho-chaat.jpg",
     desc: "Crunchy nachos loaded with chole, curd, chutneys, onion, sev and pomegranate. Desi meets Mexican!" },
+  // Drinks (no spice level)
+  { id: "kokam-sharbat", name: "Kokam Sharbat", price: 30, serving: "1 glass", tag: "Cooling", img: "images/kokam-sharbat.jpg", drink: true,
+    desc: "Chilled Konkan-style kokam cooler with a pinch of jeera and black salt. Sweet, tangy and refreshing." },
+  { id: "lemonade", name: "Fresh Lemonade", price: 30, serving: "1 glass", tag: "", img: "images/lemonade.jpg", drink: true,
+    desc: "Freshly squeezed lemons with mint and a hint of chaat masala, served ice-cold." },
 ];
+const DELIVERY_FEE = 5; // rupees, added only for delivery orders
 const SPICE_LEVELS = ["Mild", "Medium", "Teekha"];
 const MAX_QTY = 20;
 /* ========================================================= */
@@ -56,7 +62,7 @@ function addToCart(id, qty, spice) {
 
 /* ---------- Menu cards ---------- */
 function renderMenu() {
-  $("menuGrid").innerHTML = MENU.map((d) => `
+  const cardHtml = (d) => `
     <article class="dish" data-id="${d.id}">
       <div class="dish-img">
         <img src="${d.img}" alt="${d.name}" loading="lazy" />
@@ -66,10 +72,10 @@ function renderMenu() {
         <div class="dish-head"><h3>${d.name}</h3><span class="price">${rupees(d.price)}</span></div>
         <p class="serving">${d.serving}</p>
         <p class="desc">${d.desc}</p>
-        <div class="spice" role="radiogroup" aria-label="Spice level">
+        ${d.drink ? "" : `<div class="spice" role="radiogroup" aria-label="Spice level">
           <span>Spice:</span>
           ${SPICE_LEVELS.map((s) => `<button type="button" class="chip${s === "Medium" ? " active" : ""}" data-spice="${s}" aria-pressed="${s === "Medium"}">${s === "Teekha" ? "Teekha &#127798;&#65039;" : s}</button>`).join("")}
-        </div>
+        </div>`}
         <div class="dish-actions">
           <div class="qty" aria-label="Quantity">
             <button type="button" data-step="-1" aria-label="Decrease quantity">&minus;</button>
@@ -80,14 +86,16 @@ function renderMenu() {
         </div>
         <button type="button" class="btn btn-block buy-btn">&#9889; Order Now &middot; <span class="buy-total">${rupees(d.price)}</span></button>
       </div>
-    </article>`).join("");
+    </article>`;
+  $("menuGrid").innerHTML = MENU.filter((d) => !d.drink).map(cardHtml).join("");
+  $("drinksGrid").innerHTML = MENU.filter((d) => d.drink).map(cardHtml).join("");
 
   document.querySelectorAll(".dish").forEach((card) => {
     const dish = dishOf(card.dataset.id);
     const qtyEl = card.querySelector(".qty-val");
     const buyTotal = card.querySelector(".buy-total");
     const getQty = () => parseInt(qtyEl.textContent, 10);
-    const getSpice = () => card.querySelector(".chip.active").dataset.spice;
+    const getSpice = () => (dish.drink ? null : card.querySelector(".chip.active").dataset.spice);
 
     card.querySelectorAll(".qty button").forEach((b) =>
       b.addEventListener("click", () => {
@@ -126,7 +134,7 @@ function renderCart() {
   const total = cartTotal();
   $("cartCount").textContent = count;
   $("cartTotal").textContent = rupees(total);
-  $("checkoutTotal").textContent = rupees(total);
+  updateCheckoutTotals();
   $("cartBar").hidden = count === 0 || drawer.classList.contains("open");
   $("cartBarText").textContent = `${count} item${count === 1 ? "" : "s"} \u00B7 ${rupees(total)}`;
   $("cartEmpty").hidden = count > 0;
@@ -139,7 +147,7 @@ function renderCart() {
         <img src="${d.img}" alt="" />
         <div>
           <h4>${d.name}</h4>
-          <p class="meta">${d.serving} &middot; ${l.spice} spice &middot; ${rupees(d.price)} each</p>
+          <p class="meta">${d.serving}${l.spice ? ` &middot; ${l.spice} spice` : ""} &middot; ${rupees(d.price)} each</p>
           <div class="line-controls">
             <div class="qty small">
               <button type="button" data-step="-1" aria-label="Decrease">&minus;</button>
@@ -176,7 +184,7 @@ function renderCart() {
 function renderSummary() {
   $("summary").innerHTML = cart.map((l) => {
     const d = dishOf(l.id);
-    return `<div><span>${l.qty} \u00D7 ${d.name} <small>(${l.spice})</small></span><b>${rupees(l.qty * d.price)}</b></div>` +
+    return `<div><span>${l.qty} \u00D7 ${d.name}${l.spice ? ` <small>(${l.spice})</small>` : ""}</span><b>${rupees(l.qty * d.price)}</b></div>` +
       (l.note ? `<div class="sum-note">&ldquo;${escapeHtml(l.note)}&rdquo;</div>` : "");
   }).join("");
 }
@@ -225,8 +233,21 @@ $("backToCart").addEventListener("click", () => showView("cart"));
 const form = $("checkoutView");
 const addressField = $("addressField");
 form.querySelectorAll('input[name="orderType"]').forEach((r) =>
-  r.addEventListener("change", () => { addressField.hidden = r.value === "Pickup" && r.checked; })
+  r.addEventListener("change", () => { addressField.hidden = r.value === "Pickup" && r.checked; updateCheckoutTotals(); })
 );
+
+// Delivery charge applies only to delivery orders
+function deliveryFee() {
+  const t = document.querySelector('input[name="orderType"]:checked');
+  return t && t.value === "Delivery" && cart.length ? DELIVERY_FEE : 0;
+}
+function updateCheckoutTotals() {
+  const sub = cartTotal(), fee = deliveryFee();
+  $("subTotal").textContent = rupees(sub);
+  $("deliveryRow").hidden = fee === 0;
+  $("deliveryFee").textContent = rupees(fee);
+  $("checkoutTotal").textContent = rupees(sub + fee);
+}
 
 function setInvalid(id, bad) { $(id).closest(".field").classList.toggle("invalid", bad); return bad; }
 const cleanPhone = (v) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
@@ -251,7 +272,7 @@ form.addEventListener("submit", (e) => {
   const orderId = "MBA-" + Date.now().toString().slice(-6);
   const lines = cart.map((l, i) => {
     const d = dishOf(l.id);
-    return `${i + 1}. ${d.name} (${d.serving}) x ${l.qty} = ${rupees(l.qty * d.price)}\n   Spice: ${l.spice}${l.note ? `\n   Note: ${l.note}` : ""}`;
+    return `${i + 1}. ${d.name} (${d.serving}) x ${l.qty} = ${rupees(l.qty * d.price)}${l.spice ? `\n   Spice: ${l.spice}` : ""}${l.note ? `\n   Note: ${l.note}` : ""}`;
   });
   const message = [
     `*New Order - MBA Chaat*`,
@@ -259,7 +280,9 @@ form.addEventListener("submit", (e) => {
     ``,
     ...lines,
     ``,
-    `*Total: ${rupees(cartTotal())}*`,
+    `Items: ${rupees(cartTotal())}`,
+    orderType === "Delivery" ? `Delivery charge: ${rupees(DELIVERY_FEE)}` : null,
+    `*Total to pay: ${rupees(cartTotal() + deliveryFee())}*`,
     notes ? `Extra requirements: ${notes}` : null,
     ``,
     `Name: ${name}`,
@@ -311,6 +334,10 @@ const isOpen = hr >= openH && hr < closeH;
 $("openStatus").textContent = isOpen ? "\u25CF Taking orders now" : "\u25CF Closed now - you can still place an order for later";
 $("openStatus").classList.add(isOpen ? "open" : "closed");
 $("year").textContent = now.getFullYear();
+
+// About section: use the video if one has been added, otherwise keep the slideshow
+const aboutVideo = $("aboutVideo");
+aboutVideo.addEventListener("playing", () => { aboutVideo.classList.add("ready"); $("aboutSlides").hidden = true; });
 
 renderMenu();
 renderCart();
