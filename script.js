@@ -1,7 +1,7 @@
 /* ---------- Auto-update: reload if a newer version is published ----------
    When publishing changes, bump SITE_VERSION here, "version" in version.json,
    and the ?v= numbers on styles.css / script.js in index.html. */
-const SITE_VERSION = 5;
+const SITE_VERSION = 6;
 (async () => {
   try {
     const res = await fetch("version.json", { cache: "no-store" });
@@ -269,13 +269,13 @@ form.addEventListener("submit", (e) => {
   ];
   if (errors.some(Boolean)) { form.querySelector(".field.invalid input, .field.invalid textarea").focus(); return; }
 
-  const orderId = "MBA-" + Date.now().toString().slice(-6);
+  const orderId = "MCA-" + Date.now().toString().slice(-6);
   const lines = cart.map((l, i) => {
     const d = dishOf(l.id);
     return `${i + 1}. ${d.name} (${d.serving}) x ${l.qty} = ${rupees(l.qty * d.price)}${l.spice ? `\n   Spice: ${l.spice}` : ""}${l.note ? `\n   Note: ${l.note}` : ""}`;
   });
   const message = [
-    `*New Order - MBA Chaat*`,
+    `*New Order - MCA Chaat*`,
     `Order ID: ${orderId}`,
     ``,
     ...lines,
