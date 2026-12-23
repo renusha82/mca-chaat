@@ -1,7 +1,7 @@
 /* ---------- Auto-update: reload if a newer version is published ----------
    When publishing changes, bump SITE_VERSION here, "version" in version.json,
    and the ?v= numbers on styles.css / script.js in index.html. */
-const SITE_VERSION = 1;
+const SITE_VERSION = 2;
 (async () => {
   try {
     const res = await fetch("version.json", { cache: "no-store" });
@@ -20,11 +20,11 @@ const WHATSAPP_NUMBER = "919876543210";
 
 // Menu: prices are in Indian rupees.
 const MENU = [
-  { id: "pani-puri", name: "Pani Puri", price: 40, serving: "6 puris", tag: "Bestseller", img: "images/pani-puri.svg",
+  { id: "pani-puri", name: "Pani Puri", price: 40, serving: "6 puris", tag: "", img: "images/pani-puri.jpg",
     desc: "Crispy puris filled with spiced potato and chickpeas, served with tangy pudina pani and sweet chutney." },
-  { id: "sev-puri", name: "Sev Puri", price: 50, serving: "6 puris", tag: "", img: "images/sev-puri.svg",
+  { id: "sev-puri", name: "Sev Puri", price: 50, serving: "6 puris", tag: "\u2B50 Bestseller", img: "images/sev-puri.jpg",
     desc: "Flat crispy puris topped with potato, onion, green and tamarind chutneys and a heap of fine sev." },
-  { id: "bhel-puri", name: "Bhel Puri", price: 50, serving: "6 puris", tag: "", img: "images/bhel-puri.svg",
+  { id: "bhel-puri", name: "Bhel Puri", price: 50, serving: "6 puris", tag: "", img: "images/bhel-puri.jpg",
     desc: "Puffed rice tossed with onion, tomato, peanuts, sev and chutneys, served with crispy puris." },
   { id: "nacho-chaat", name: "Nacho Chaat", price: 100, serving: "1 plate", tag: "Must Try", img: "images/nacho-chaat.svg",
     desc: "Crunchy nachos loaded with chole, curd, chutneys, onion, sev and pomegranate. Desi meets Mexican!" },
