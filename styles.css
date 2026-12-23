@@ -299,3 +299,21 @@ img { max-width: 100%; display: block; }
   .owner-quote { border-left: 0; padding-left: 0; }
   .owner-tags { justify-content: center; }
 }
+/* v7: pre-order scheduler */
+.schedule .hint { font-size: 0.85rem; color: var(--gray); margin: 2px 0 10px; font-weight: 400; }
+.date-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.date-chip { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border: 2px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; font: inherit; color: var(--dark); transition: all .15s; }
+.date-chip small { font-size: 0.72rem; color: var(--gray); font-weight: 600; }
+.date-chip b { font-size: 1.35rem; line-height: 1.1; }
+.date-chip em { font-style: normal; font-size: 0.65rem; color: var(--chilli); font-weight: 700; }
+.date-chip:hover:not(:disabled) { border-color: var(--saffron); transform: translateY(-2px); }
+.date-chip.active { background: linear-gradient(135deg, var(--saffron), var(--chilli)); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(200, 48, 47, .3); }
+.date-chip.active small { color: #fff; }
+.date-chip:disabled { opacity: .45; cursor: not-allowed; background: #faf6f0; }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 4px; }
+.slot-chip { padding: 9px 6px; border: 2px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--dark); transition: all .15s; }
+.slot-chip:hover { border-color: var(--chutney); }
+.slot-chip.active { background: var(--chutney); border-color: var(--chutney); color: #fff; }
+.slot-hint { grid-column: 1 / -1; font-size: 0.85rem; color: var(--gray); background: var(--cream); border-radius: 12px; padding: 10px 12px; text-align: center; }
+.done-when { font-weight: 700; color: var(--chutney); background: #eaf7ef; border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
+.done-when:empty { display: none; }
