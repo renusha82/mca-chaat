@@ -1,7 +1,7 @@
 /* ---------- Auto-update: reload if a newer version is published ----------
    When publishing changes, bump SITE_VERSION here, "version" in version.json,
    and the ?v= numbers on styles.css / script.js in index.html. */
-const SITE_VERSION = 6;
+const SITE_VERSION = 7;
 (async () => {
   try {
     const res = await fetch("version.json", { cache: "no-store" });
@@ -197,6 +197,7 @@ const titles = { cart: "Your Cart", checkout: "Checkout", done: "Thank You!" };
 function showView(name) {
   Object.entries(views).forEach(([k, el]) => (el.hidden = k !== name));
   $("drawerTitle").textContent = titles[name];
+  if (name === "checkout") renderSchedule();
 }
 function openDrawer(view = "cart") {
   if (view === "checkout" && cart.length === 0) view = "cart";
@@ -249,6 +250,86 @@ function updateCheckoutTotals() {
   $("checkoutTotal").textContent = rupees(sub + fee);
 }
 
+/* ---------- Schedule: pick a date + time slot (pre-orders) ---------- */
+const BOOK_DAYS = 7;          // how many days ahead customers can order
+const PREP_HOURS = 2;         // minimum notice for a same-day order
+let pickedDate = null;        // "YYYY-MM-DD"
+let pickedSlot = null;        // start hour, e.g. 18 or 12.5
+
+const dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function fmtHour(h) {
+  const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  const ap = hh >= 12 ? "PM" : "AM", h12 = hh % 12 || 12;
+  return `${h12}:${String(mm).padStart(2, "0")} ${ap}`;
+}
+// One-hour slots inside opening hours; same-day slots need PREP_HOURS notice
+function slotsFor(date) {
+  const [open, close] = HOURS[date.getDay()];
+  const now = new Date();
+  const isToday = dateKey(date) === dateKey(now);
+  const earliest = now.getHours() + now.getMinutes() / 60 + PREP_HOURS;
+  const out = [];
+  for (let h = open; h < close; h += 1) {
+    if (isToday && h < earliest) continue;
+    out.push({ start: h, end: Math.min(h + 1, close) });
+  }
+  return out;
+}
+function upcomingDays() {
+  const days = [];
+  const base = new Date(); base.setHours(0, 0, 0, 0);
+  for (let i = 0; i < BOOK_DAYS; i++) {
+    const d = new Date(base); d.setDate(base.getDate() + i);
+    days.push({ d, i, slots: slotsFor(d) });
+  }
+  return days;
+}
+function renderSchedule() {
+  const days = upcomingDays();
+  if (!days.some((x) => dateKey(x.d) === pickedDate && x.slots.length)) {
+    pickedDate = null; pickedSlot = null;
+  }
+  $("dateStrip").innerHTML = days.map(({ d, i, slots }) => {
+    const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-IN", { weekday: "short" });
+    const full = !slots.length;
+    return `<button type="button" class="date-chip${dateKey(d) === pickedDate ? " active" : ""}" data-date="${dateKey(d)}" ${full ? "disabled" : ""} role="radio" aria-checked="${dateKey(d) === pickedDate}">
+      <small>${label}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-IN", { month: "short" })}</small>${full ? `<em>${i === 0 ? "Too late" : "Closed"}</em>` : ""}
+    </button>`;
+  }).join("");
+  renderSlots();
+}
+function renderSlots() {
+  const grid = $("slotGrid");
+  if (!pickedDate) { grid.innerHTML = `<p class="slot-hint">&#128070; Pick a date to see time slots</p>`; return; }
+  const [y, m, dd] = pickedDate.split("-").map(Number);
+  const slots = slotsFor(new Date(y, m - 1, dd));
+  grid.innerHTML = slots.map((s) =>
+    `<button type="button" class="slot-chip${s.start === pickedSlot ? " active" : ""}" data-slot="${s.start}" role="radio" aria-checked="${s.start === pickedSlot}">${fmtHour(s.start)} &ndash; ${fmtHour(s.end)}</button>`
+  ).join("");
+}
+function scheduleText() {
+  if (!pickedDate || pickedSlot === null) return "";
+  const [y, m, dd] = pickedDate.split("-").map(Number);
+  const d = new Date(y, m - 1, dd);
+  const s = slotsFor(d).find((x) => x.start === pickedSlot);
+  if (!s) return "";
+  const day = d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+  return `${day}, ${fmtHour(s.start)} - ${fmtHour(s.end)}`;
+}
+$("dateStrip").addEventListener("click", (e) => {
+  const b = e.target.closest(".date-chip");
+  if (!b || b.disabled) return;
+  pickedDate = b.dataset.date; pickedSlot = null;
+  renderSchedule();
+});
+$("slotGrid").addEventListener("click", (e) => {
+  const b = e.target.closest(".slot-chip");
+  if (!b) return;
+  pickedSlot = Number(b.dataset.slot);
+  setInvalid("dateStrip", false);
+  renderSlots();
+});
+
 function setInvalid(id, bad) { $(id).closest(".field").classList.toggle("invalid", bad); return bad; }
 const cleanPhone = (v) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
 
@@ -267,7 +348,15 @@ form.addEventListener("submit", (e) => {
     setInvalid("custPhone", !/^[6-9]\d{9}$/.test(phone)),
     setInvalid("custAddress", orderType === "Delivery" && !address),
   ];
-  if (errors.some(Boolean)) { form.querySelector(".field.invalid input, .field.invalid textarea").focus(); return; }
+  const when = scheduleText();
+  const badWhen = setInvalid("dateStrip", !when);
+  if (errors.some(Boolean) || badWhen) {
+    const first = form.querySelector(".field.invalid");
+    first.scrollIntoView({ behavior: "smooth", block: "center" });
+    const input = first.querySelector("input, textarea");
+    if (input) input.focus({ preventScroll: true });
+    return;
+  }
 
   const orderId = "MCA-" + Date.now().toString().slice(-6);
   const lines = cart.map((l, i) => {
@@ -277,6 +366,7 @@ form.addEventListener("submit", (e) => {
   const message = [
     `*New Order - MCA Chaat*`,
     `Order ID: ${orderId}`,
+    `*${orderType === "Delivery" ? "Deliver" : "Pickup"} on: ${when}*`,
     ``,
     ...lines,
     ``,
@@ -297,6 +387,8 @@ form.addEventListener("submit", (e) => {
 
   $("orderId").textContent = orderId;
   $("resendLink").href = url;
+  $("doneWhen").textContent = `\u{1F4C5} ${orderType === "Delivery" ? "Delivery" : "Pickup"}: ${when}`;
+  pickedDate = null; pickedSlot = null;
   cart = [];
   saveCart();
   form.reset();
