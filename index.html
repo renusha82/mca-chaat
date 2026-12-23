@@ -8,7 +8,7 @@
   <meta name="description" content="Order pani puri, sev puri, bhel puri and nacho chaat online from MCA Chaat. Fresh, hygienic and made to order." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
 
@@ -70,7 +70,7 @@
       <h3 class="sub-title" id="drinks">&#129380; Cool Drinks</h3>
       <div class="menu-grid drinks-grid" id="drinksGrid"><!-- drinks are rendered by script.js --></div>
 
-      <p class="menu-note">All items are 100% vegetarian. Jain preparation available on request; just add it in your special requests. Delivery charge: only &#8377;5 per order.</p>
+      <p class="menu-note">All items are 100% vegetarian. Jain preparation available on request; just add it in your special requests. Delivery charge: only &#8377;5 per order. &#128197; Pre-orders for upcoming days are welcome!</p>
     </div>
   </section>
 
@@ -80,8 +80,8 @@
       <p class="eyebrow">Easy as 1-2-3</p>
       <h2 class="section-title">How to Order</h2>
       <div class="steps">
-        <div class="step"><span class="step-num">1</span><h3>Pick your chaat</h3><p>Choose a dish, set the quantity and spice level.</p></div>
-        <div class="step"><span class="step-num">2</span><h3>Add your requests</h3><p>Less spicy, extra sev, no onion? Just tell us.</p></div>
+        <div class="step"><span class="step-num">1</span><h3>Pick your chaat</h3><p>Choose a dish, quantity and spice level. Less spicy, extra sev, no onion? Just tell us.</p></div>
+        <div class="step"><span class="step-num">2</span><h3>Choose a day &amp; time</h3><p>Order for today or pre-order up to a week ahead, so we can prepare it fresh for you.</p></div>
         <div class="step"><span class="step-num">3</span><h3>Place your order</h3><p>Enter your details and send. Delivery is just &#8377;5. Pay by cash or UPI.</p></div>
       </div>
     </div>
@@ -155,7 +155,7 @@
         </div>
         <div class="visit-card">
           <h3>&#128222; Call or WhatsApp</h3>
-          <p><a href="tel:+919876543210">+91 98765 43210</a><br />hello@mbachaat.in</p>
+          <p><a href="tel:+919876543210">+91 98765 43210</a><br />hello@mcachaat.in</p>
         </div>
         <div class="visit-card">
           <h3>&#128205; Kitchen &amp; Pickup</h3>
@@ -175,8 +175,8 @@
         Pani Puri by <a href="https://commons.wikimedia.org/wiki/File:Golgappa_Pani_Puri_India.jpg" target="_blank" rel="noopener">Yusuke Kawasaki</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>);
         Bhel Puri by <a href="https://commons.wikimedia.org/wiki/File:Bhelpuri,_street_food_of_India.jpg" target="_blank" rel="noopener">Mahimaagarwal557</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>);
         Nacho Chaat by <a href="https://commons.wikimedia.org/wiki/File:Nachos_(6695616337).jpg" target="_blank" rel="noopener">Luca Nebuloni</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>);
-        Kokam Sharbat by <a href="https://commons.wikimedia.org/wiki/File:Garcinia_indica_red_drink_prepared_from_dried_rinds.jpg" target="_blank" rel="noopener">Subray Hegde</a> (<a href="https://creativecommons.org/licenses/by/1.0/" target="_blank" rel="noopener">CC BY 1.0</a>);
-        Lemonade by <a href="https://commons.wikimedia.org/wiki/File:Summer_Silk.jpg" target="_blank" rel="noopener">Gaurisharma123</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).
+        Kokam Sharbat by <a href="https://commons.wikimedia.org/wiki/File:Kokum_or_Punarpuli_sharbat.jpg" target="_blank" rel="noopener">Prajna Prabhu</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>);
+        Lemonade by <a href="https://commons.wikimedia.org/wiki/File:Nimbu_pani.JPG" target="_blank" rel="noopener">Archana Joshi</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).
       </p>
 
     </div>
@@ -232,6 +232,14 @@
           </div>
         </div>
 
+        <div class="field schedule" id="scheduleField">
+          <span>&#128197; When do you want it?</span>
+          <p class="hint">Pre-order for tomorrow or any upcoming day. It helps us prepare everything fresh for you!</p>
+          <div class="date-strip" id="dateStrip" role="radiogroup" aria-label="Choose a date"></div>
+          <div class="slot-grid" id="slotGrid" role="radiogroup" aria-label="Choose a time slot"></div>
+          <small class="error" data-for="dateStrip">Please pick a date and a time slot.</small>
+        </div>
+
         <label class="field">
           <span>Your name</span>
           <input type="text" id="custName" autocomplete="name" required />
@@ -269,12 +277,12 @@
     <div class="drawer-view done" id="doneView" hidden>
       <span class="done-icon">&#9989;</span>
       <h3>Order ready to send!</h3>
-      <p>WhatsApp has opened with your order <b id="orderId"></b>. Just press <b>Send</b> to confirm it with us.</p>
+      <p>WhatsApp has opened with your order <b id="orderId"></b>. Just press <b>Send</b> to confirm it with us.</p><p class="done-when" id="doneWhen"></p>
       <p class="small">WhatsApp didn't open? <a href="#" id="resendLink" target="_blank" rel="noopener">Tap here to send the order</a>.</p>
       <button class="btn" data-close>Done</button>
     </div>
   </aside>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
