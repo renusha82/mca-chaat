@@ -278,3 +278,24 @@ img { max-width: 100%; display: block; }
 .media-badge { position: absolute; left: 16px; bottom: 16px; background: rgba(255, 255, 255, 0.92); padding: 8px 16px; border-radius: 50px; font-weight: 600; font-size: 0.9rem; color: var(--chutney); }
 .about-text > p + p { margin-top: -8px; }
 @media (prefers-reduced-motion: reduce) { .slide { animation: none; } .slide:first-child { opacity: 1; } .hero-img { animation: none; } }
+
+/* v5: Meet the Owner */
+.owner-card { display: grid; grid-template-columns: 220px 1fr; gap: 44px; align-items: center; background: linear-gradient(135deg, var(--cream), #fff1d6); border: 1px solid var(--line); border-radius: 28px; padding: 44px 48px; box-shadow: var(--shadow); }
+.owner-avatar { width: 200px; height: 200px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--saffron), var(--chilli)); box-shadow: 0 0 0 8px #fff, 0 0 0 12px var(--turmeric), var(--shadow); justify-self: center; }
+.owner-avatar span { color: #fff; font-size: 4.2rem; font-weight: 800; letter-spacing: 2px; }
+.owner-text h2 { font-size: 2.2rem; margin: 4px 0 14px; }
+.owner-quote { font-size: 1.2rem; font-style: italic; color: var(--chilli); border-left: 4px solid var(--turmeric); padding-left: 14px; margin-bottom: 14px; }
+.owner-text > p { color: var(--gray); }
+.owner-text .owner-quote { color: var(--chilli); }
+.owner-sign { margin-top: 12px; font-weight: 700; color: var(--dark) !important; }
+.owner-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.owner-tags span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 0.9rem; font-weight: 600; }
+@media (max-width: 800px) {
+  .owner-card { grid-template-columns: 1fr; padding: 32px 22px; gap: 24px; text-align: center; }
+  .owner-avatar { width: 150px; height: 150px; }
+  .owner-avatar span { font-size: 3rem; }
+  .owner-text .eyebrow.left { text-align: center; }
+  .owner-text h2 { font-size: 1.7rem; }
+  .owner-quote { border-left: 0; padding-left: 0; }
+  .owner-tags { justify-content: center; }
+}
