@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Plate of sev puri topped with sev and chutneys">
+  <defs>
+    <radialGradient id="flat" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f8d58f"/><stop offset="1" stop-color="#d39a43"/></radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="#fff3dc"/>
+  <circle cx="60" cy="40" r="70" fill="#ffc93c" opacity="0.35"/>
+  <circle cx="370" cy="270" r="80" fill="#c8302f" opacity="0.12"/>
+  <ellipse cx="200" cy="200" rx="165" ry="64" fill="#e9d6b8"/>
+  <ellipse cx="200" cy="192" rx="165" ry="64" fill="#ffffff"/>
+  <ellipse cx="200" cy="192" rx="135" ry="48" fill="#fbf4e8"/>
+  <g id="p">
+    <ellipse cx="0" cy="0" rx="38" ry="16" fill="url(#flat)"/>
+    <ellipse cx="0" cy="-4" rx="28" ry="10" fill="#d8b98a"/>
+    <path d="M-26 -6 q8 -6 16 0 t16 0 t16 0" stroke="#7a3a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M-24 -1 q8 5 16 0 t16 0 t16 0" stroke="#3f9a4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <g stroke="#ffcc3d" stroke-width="2.4" stroke-linecap="round">
+      <path d="M-22 -10 l10 4"/><path d="M-14 -14 l12 3"/><path d="M-4 -12 l10 6"/><path d="M6 -14 l12 2"/>
+      <path d="M12 -9 l10 4"/><path d="M-18 -4 l9 -2"/><path d="M0 -6 l11 -3"/><path d="M-10 -8 l8 5"/>
+    </g>
+    <circle cx="-8" cy="-10" r="2.6" fill="#c8302f"/><circle cx="10" cy="-6" r="2.6" fill="#c8302f"/>
+    <circle cx="2" cy="-15" r="2" fill="#ffffff"/>
+  </g>
+  <use href="#p" x="125" y="200"/><use href="#p" x="205" y="215"/><use href="#p" x="285" y="200"/>
+  <use href="#p" x="160" y="160"/><use href="#p" x="245" y="162"/><use href="#p" x="205" y="128"/>
+</svg>
