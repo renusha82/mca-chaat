@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Plate of pani puri with a bowl of green pani">
+  <defs>
+    <radialGradient id="puri" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fbdb98"/><stop offset="0.6" stop-color="#e3a64a"/><stop offset="1" stop-color="#b8792a"/></radialGradient>
+    <linearGradient id="pani" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd17a"/><stop offset="1" stop-color="#3f9a4a"/></linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="#fff3dc"/>
+  <circle cx="340" cy="40" r="70" fill="#ffc93c" opacity="0.35"/>
+  <circle cx="40" cy="270" r="80" fill="#f28c28" opacity="0.18"/>
+  <ellipse cx="170" cy="200" rx="150" ry="62" fill="#e9d6b8"/>
+  <ellipse cx="170" cy="192" rx="150" ry="62" fill="#ffffff"/>
+  <ellipse cx="170" cy="192" rx="120" ry="46" fill="#fbf4e8"/>
+  <g>
+    <circle cx="110" cy="190" r="30" fill="url(#puri)"/><ellipse cx="104" cy="181" rx="12" ry="8" fill="#7a4a22"/>
+    <circle cx="170" cy="200" r="30" fill="url(#puri)"/><ellipse cx="164" cy="191" rx="12" ry="8" fill="#7a4a22"/>
+    <circle cx="230" cy="190" r="30" fill="url(#puri)"/><ellipse cx="224" cy="181" rx="12" ry="8" fill="#7a4a22"/>
+    <circle cx="140" cy="160" r="28" fill="url(#puri)"/><ellipse cx="134" cy="152" rx="11" ry="7" fill="#7a4a22"/>
+    <circle cx="200" cy="160" r="28" fill="url(#puri)"/><ellipse cx="194" cy="152" rx="11" ry="7" fill="#7a4a22"/>
+    <circle cx="170" cy="132" r="27" fill="url(#puri)"/><ellipse cx="164" cy="124" rx="11" ry="7" fill="#7a4a22"/>
+  </g>
+  <g fill="#ffd25a"><circle cx="105" cy="182" r="2.5"/><circle cx="166" cy="192" r="2.5"/><circle cx="226" cy="182" r="2.5"/><circle cx="136" cy="153" r="2.5"/></g>
+  <ellipse cx="320" cy="215" rx="55" ry="18" fill="#d9c29e"/>
+  <path d="M268 170 h104 l-12 45 a40 12 0 0 1 -80 0 z" fill="#ffffff"/>
+  <ellipse cx="320" cy="170" rx="52" ry="14" fill="url(#pani)"/>
+  <g fill="#2f7d3a"><ellipse cx="305" cy="168" rx="6" ry="3" transform="rotate(-20 305 168)"/><ellipse cx="333" cy="172" rx="6" ry="3" transform="rotate(25 333 172)"/></g>
+  <circle cx="345" cy="166" r="3" fill="#ffffff" opacity="0.8"/>
+</svg>
