@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Bowl of bhel puri with puffed rice, sev and puris">
+  <defs>
+    <radialGradient id="pp" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f8d58f"/><stop offset="1" stop-color="#d39a43"/></radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="#fff3dc"/>
+  <circle cx="350" cy="50" r="70" fill="#2e8b57" opacity="0.15"/>
+  <circle cx="40" cy="260" r="80" fill="#ffc93c" opacity="0.3"/>
+  <ellipse cx="200" cy="258" rx="120" ry="16" fill="#e2cba7"/>
+  <path d="M80 150 h240 a120 105 0 0 1 -240 0 z" fill="#c8302f"/>
+  <path d="M80 150 h240 a120 105 0 0 1 -240 0 z" fill="#ffffff" opacity="0.08"/>
+  <path d="M95 175 h210" stroke="#ffc93c" stroke-width="6" opacity="0.8"/>
+  <path d="M82 152 Q200 70 318 152 Z" fill="#f2dcaa"/>
+  <g fill="#fff6e0" stroke="#e6cf9e" stroke-width="1">
+    <ellipse cx="130" cy="138" rx="9" ry="6"/><ellipse cx="152" cy="122" rx="9" ry="6"/><ellipse cx="176" cy="132" rx="9" ry="6"/>
+    <ellipse cx="200" cy="110" rx="9" ry="6"/><ellipse cx="224" cy="128" rx="9" ry="6"/><ellipse cx="248" cy="118" rx="9" ry="6"/>
+    <ellipse cx="270" cy="138" rx="9" ry="6"/><ellipse cx="190" cy="140" rx="9" ry="6"/><ellipse cx="214" cy="146" rx="9" ry="6"/>
+    <ellipse cx="160" cy="146" rx="9" ry="6"/><ellipse cx="240" cy="144" rx="9" ry="6"/><ellipse cx="176" cy="104" rx="8" ry="5"/>
+  </g>
+  <g stroke="#ffcc3d" stroke-width="2.6" stroke-linecap="round">
+    <path d="M140 128 l14 4"/><path d="M168 116 l12 -3"/><path d="M204 122 l14 5"/><path d="M232 108 l12 3"/>
+    <path d="M256 130 l12 -4"/><path d="M186 96 l12 2"/><path d="M212 98 l10 -4"/>
+  </g>
+  <g fill="#b03a6a"><rect x="146" y="132" width="9" height="6" rx="2"/><rect x="236" y="134" width="9" height="6" rx="2"/><rect x="200" y="124" width="8" height="6" rx="2"/></g>
+  <g fill="#e24a3b"><rect x="170" y="140" width="8" height="7" rx="2"/><rect x="258" y="124" width="8" height="7" rx="2"/></g>
+  <g fill="#9c6b3a"><ellipse cx="190" cy="118" rx="5" ry="4"/><ellipse cx="226" cy="140" rx="5" ry="4"/><ellipse cx="136" cy="146" rx="5" ry="4"/></g>
+  <g fill="#3f9a4a"><circle cx="160" cy="112" r="3"/><circle cx="218" cy="112" r="3"/><circle cx="250" cy="132" r="3"/><circle cx="182" cy="150" r="3"/></g>
+  <g>
+    <ellipse cx="95" cy="120" rx="26" ry="11" fill="url(#pp)" transform="rotate(-35 95 120)"/>
+    <ellipse cx="305" cy="120" rx="26" ry="11" fill="url(#pp)" transform="rotate(35 305 120)"/>
+    <ellipse cx="200" cy="80" rx="24" ry="10" fill="url(#pp)" transform="rotate(-8 200 80)"/>
+  </g>
+  <path d="M300 175 q30 -10 45 10" stroke="#ffd45c" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <circle cx="352" cy="190" r="14" fill="#c7e26b"/><circle cx="352" cy="190" r="9" fill="#e5f4a6"/>
+</svg>
