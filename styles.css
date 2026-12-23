@@ -244,3 +244,9 @@ img { max-width: 100%; display: block; }
   .eyebrow.left, .about-text h2 { text-align: center; }
   .section { padding: 70px 0; }
 }
+
+/* Photo credits */
+.credits { font-size: 0.75rem; opacity: 0.7; margin-top: 10px; line-height: 1.7; }
+.credits a { text-decoration: underline; }
+.hero-img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+
